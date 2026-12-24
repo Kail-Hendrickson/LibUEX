@@ -41,6 +41,7 @@ typedef struct {
     /* DTA Sector 1 */ PCHAR FilePath;
     /*         ...> */ SIZE_T FilePathLength; // Does include the NULL terminator
     /* DTA Sector 2 */ struct stat Stat; // We keep the stat data so we can lazily derive the details
+    /* DTA Sector 3 */ HANDLE RootDirectoryHandle;
 } I_DTA; // DTA stands for Disk Transfer Area (msdos thing, mix of DTA and FCB ideas here)
 
 #ifdef __cplusplus

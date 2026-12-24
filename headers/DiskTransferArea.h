@@ -7,6 +7,7 @@
 extern "C" {
 #endif
 
+HANDLE GetDTARootHandle();
 PCHAR GetDTAFilePath();
 PCHAR GetDTAFileName();
 

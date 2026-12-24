@@ -18,6 +18,13 @@ PCHAR GetDTAFilePath() {
     return NULL;
 }
 
+HANDLE GetDTARootHandle() {
+    HANDLE h = DiskTransferArea.RootDirectoryHandle;
+	if(h != NULL) return h;
+    SetLastError(ERROR_INVALID_INTERNAL_STATE);
+    return NULL;
+}
+
 PCHAR GetDTAFileName() {
     if((DiskTransferArea.ValidSectors & 1) == 1) {
         return DiskTransferArea.FileName;
@@ -32,19 +39,14 @@ PCHAR GetDTAFileName() {
     PCHAR LastSlash;
     if(DiskTransferArea.FilePath[PathLength - 1] == '/') {
         LastSlash = BoundedLastOccuranceOfCharacter(DiskTransferArea.FilePath, &DiskTransferArea.FilePath[PathLength - 2], '/');
-        if (LastSlash == NULL) {
-            SetLastError(ERROR_INVALID_ARGUMENT);
-            return NULL;
-        }
-        goto Exit;
+    } else {
+        LastSlash = LastOccuranceOfCharacter(DiskTransferArea.FilePath, '/');
     }
-    LastSlash = LastOccuranceOfCharacter(DiskTransferArea.FilePath, '/');
+
     if (LastSlash == NULL) {
-        SetLastError(ERROR_INVALID_ARGUMENT);
-        return NULL;
+        SetDTAValidSectors(GetDTAValidSectors() | 1);
+        return DiskTransferArea.FilePath;
     }
-    
-    Exit:
     SetDTAValidSectors(GetDTAValidSectors() | 1);
     return LastSlash + 1;
 }
