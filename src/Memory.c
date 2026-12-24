@@ -19,3 +19,8 @@ PVOID ReallocateMemory(PVOID IN p, SIZE_T IN cnszBytes) {
     return mi_realloc(p, cnszBytes);
 }
 
+VOID ReleaseMemory(PVOID IN p) {
+    mi_free(p);
+    return;
+}
+
