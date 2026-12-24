@@ -8,6 +8,7 @@ extern "C" {
 #endif
 
 PCHAR GetDTAFilePath();
+PCHAR GetDTAFileName();
 
 #ifdef __cplusplus
 }

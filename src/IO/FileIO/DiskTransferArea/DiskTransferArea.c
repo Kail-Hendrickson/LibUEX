@@ -17,3 +17,35 @@ PCHAR GetDTAFilePath() {
     SetLastError(ERROR_INVALID_INTERNAL_STATE);
     return NULL;
 }
+
+PCHAR GetDTAFileName() {
+    if((DiskTransferArea.ValidSectors & 1) == 1) {
+        return DiskTransferArea.FileName;
+    }
+    if (DiskTransferArea.FilePath == NULL) {
+        SetLastError(ERROR_INVALID_INTERNAL_STATE);
+        return NULL;
+    }
+    SIZE_T PathLength = StringLength(DiskTransferArea.FilePath);
+    if(PathLength == 1) return NULL;
+
+    PCHAR LastSlash;
+    if(DiskTransferArea.FilePath[PathLength - 1] == '/') {
+        LastSlash = BoundedLastOccuranceOfCharacter(DiskTransferArea.FilePath, &DiskTransferArea.FilePath[PathLength - 2], '/');
+        if (LastSlash == NULL) {
+            SetLastError(ERROR_INVALID_PATH);
+            return NULL;
+        }
+        goto Exit;
+    }
+    LastSlash = LastOccuranceOfCharacter(DiskTransferArea.FilePath, '/');
+    if (LastSlash == NULL) {
+        SetLastError(ERROR_INVALID_PATH);
+        return NULL;
+    }
+    
+    Exit:
+    SetDTAValidSectors(GetDTAValidSectors() | 1);
+    return LastSlash + 1;
+}
+
