@@ -222,3 +222,37 @@ PVOID CopyMemory(PVOID restrict OUT pDest, PVOID restrict IN pSrc, SIZE_T szLen)
 	return pDest;
 }
 
+PVOID MoveMemory(PVOID OUT pDest, PVOID IN pSrc, SIZE_T szLen) {
+	PCHAR d = pDest;
+	PCHAR s = pSrc;
+
+	if (d==s) return d;
+	if ((UNSIGNED_POINTER)s-(UNSIGNED_POINTER)d-szLen <= -2*szLen) return CopyMemory(d, s, szLen);
+
+	if (d<s) {
+#       ifdef __GNUC__
+		if ((UNSIGNED_POINTER)s % WS == (UNSIGNED_POINTER)d % WS) {
+			while ((UNSIGNED_POINTER)d % WS) {
+				if (!szLen--) return pDest;
+				*d++ = *s++;
+			}
+			for (; szLen>=WS; szLen-=WS, d+=WS, s+=WS) *(WT*)d = *(WT*)s;
+		}
+#       endif
+		for (; szLen; szLen--) *d++ = *s++;
+	} else {
+#       ifdef __GNUC__
+		if ((UNSIGNED_POINTER)s % WS == (UNSIGNED_POINTER)d % WS) {
+			while ((UNSIGNED_POINTER)(d+szLen) % WS) {
+				if (!szLen--) return pDest;
+				d[szLen] = s[szLen];
+			}
+			while (szLen>=WS) szLen-=WS, *(WT*)(d+szLen) = *(WT*)(s+szLen);
+		}
+#       endif
+		while (szLen) szLen--, d[szLen] = s[szLen];
+	}
+
+	return pDest;
+}
+
