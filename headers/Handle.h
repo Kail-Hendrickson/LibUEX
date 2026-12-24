@@ -7,6 +7,7 @@
 extern "C" {
 #endif
 
+INT64 GetHandleSource(HANDLE h);
 BOOL IsFileHandle(HANDLE h);
 BOOL IsUserHandle(HANDLE h);
 BOOL IsGroupHandle(HANDLE h);
