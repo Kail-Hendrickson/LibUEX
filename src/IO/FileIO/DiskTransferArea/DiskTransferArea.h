@@ -5,7 +5,6 @@
 extern "C" {
 #endif
 
-VOID SetDTAMemorySaver(IN BOOL b);
 UINT8 GetDTAValidSectors();
 VOID SetDTARootHandle(IN HANDLE h);
 VOID SetDTAValidSectors(IN UINT8 ubyValue);

@@ -10,6 +10,9 @@ extern "C" {
 HANDLE GetDTARootHandle();
 PCHAR GetDTAFilePath();
 PCHAR GetDTAFileName();
+BOOL GetDTAMemorySaver()
+
+VOID SetDTAMemorySaver(IN BOOL b);
 
 #ifdef __cplusplus
 }

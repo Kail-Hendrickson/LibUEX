@@ -56,6 +56,10 @@ UINT8 GetDTAValidSectors() {
     return DiskTransferArea.ValidSectors;
 }
 
+BOOL GetDTAMemorySaver() {
+    return DiskTransferArea.MemorySaver;
+}
+
 
 /////////////////////////////////////////////////
 // Setters                                     //
