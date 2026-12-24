@@ -15,3 +15,7 @@ PVOID ZeroAllocateMemory(SIZE_T IN cnszBytes) {
     return mi_zalloc(cnszBytes);
 }
 
+PVOID ReallocateMemory(PVOID IN p, SIZE_T IN cnszBytes) {
+    return mi_realloc(p, cnszBytes);
+}
+

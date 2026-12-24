@@ -9,6 +9,7 @@ extern "C" {
 
 PVOID AllocateMemory(IN SIZE_T cnszBytes);
 PVOID ZeroAllocateMemory(IN SIZE_T cnszBytes);
+PVOID ReallocateMemory(IN PVOID p, IN SIZE_T cnszBytes);
 
 #ifdef __cplusplus
 }
