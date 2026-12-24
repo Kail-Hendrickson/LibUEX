@@ -1,0 +1,14 @@
+#pragma once
+
+#include "BaseTsd.h"
+#include "ComDef.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+PVOID AllocateMemory(IN SIZE_T cnszBytes);
+
+#ifdef __cplusplus
+}
+#endif
