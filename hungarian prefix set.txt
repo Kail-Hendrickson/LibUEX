@@ -35,19 +35,6 @@ x = Index
 # composition:
 g_ -> s_ -> tl -> k p h a cn -> u -> fl dl fn i l n s b by c at o lb t sz -> x
 
-
-// Project Prefix Set For The Hungarian Notation For Use With Functions
-
-i_ = Internal Only
-    ↓
-m_ = Intended only for being put in a struct as a constant function pointer member
-    ↓
-s_ = Static
-
-# composition:
-i_ -> m_ -> s_
-
-
 // Project Prefix Set For The Hungarian Notation For Use With Types
 
 I_ = Internal Only
