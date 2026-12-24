@@ -8,6 +8,7 @@ extern "C" {
 #endif
 
 PVOID AllocateMemory(IN SIZE_T cnszBytes);
+PVOID ZeroAllocateMemory(IN SIZE_T cnszBytes);
 
 #ifdef __cplusplus
 }
