@@ -2,6 +2,7 @@
 
 #define HANDLE_ID_LENGTH 6
 
+#include <NewfstatatFlags.h>
 #include <PosixTypes.h>
 #include <StatModes.h>
 #include <Syscall.h>
