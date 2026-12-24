@@ -8,3 +8,4 @@
 #include "ErrorCodes.h"
 #include "Handle.h"
 #include "Mem.h"
+#include "Str.h"
