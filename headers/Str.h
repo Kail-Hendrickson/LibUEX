@@ -16,6 +16,8 @@ PCHAR BoundedCatenateStrings(IN OUT PCHAR sDest, IN PKCHAR sSrc, IN SIZE_T szLen
 SIZE_T StringLength(IN PKCHAR s);
 INT CompareStrings(IN PKCHAR s1, IN PKCHAR s2);
 INT BoundedCompareStrings(IN PKCHAR s1, IN PKCHAR s2, IN SIZE_T szLength);
+PCHAR FirstOccuranceOfCharacter(IN PKCHAR s, IN CHAR c);
+PCHAR BoundedFirstOccuranceOfCharacter(IN PKCHAR s1, IN PKCHAR s2, IN CHAR c);
 
 #ifdef __cplusplus
 }
