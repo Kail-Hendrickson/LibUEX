@@ -73,6 +73,7 @@ VOID SetDTAValidSectors(IN UINT8 ubyValue) {
 
 VOID SetDTARootHandle(IN HANDLE h) {
     DiskTransferArea.RootDirectoryHandle = h;
+    SetDTAValidSectors(0);
     return;
 }
 
