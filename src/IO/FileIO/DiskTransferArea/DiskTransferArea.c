@@ -64,3 +64,8 @@ VOID SetDTAMemorySaver(IN BOOL b) {
     return;
 }
 
+VOID SetDTAValidSectors(IN UINT8 ubyValue) {
+    DiskTransferArea.ValidSectors = ubyValue;
+    return;
+}
+
