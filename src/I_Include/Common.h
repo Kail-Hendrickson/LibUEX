@@ -2,6 +2,8 @@
 
 #define HANDLE_ID_LENGTH 6
 
+#include <PosixTypes.h>
+#include <StatModes.h>
 #include <Syscall.h>
 #include <SyscallNumbers.h>
 
