@@ -20,8 +20,8 @@ SIZE_T GetDTAHardLinkCount();
 NTIME_T GetDTAAccessTime();
 NTIME_T GetDTAModificationTime();
 NTIME_T GetDTAStatusChangeTime();
-BOOL GetDTAMemorySaver()
-BOOL GetDTAFollowSymlinks()
+BOOL GetDTAMemorySaver();
+BOOL GetDTAFollowSymlinks();
 
 VOID SetDTAMemorySaver(IN BOOL b);
 VOID SetDTAFollowSymlinks(IN BOOL b);
