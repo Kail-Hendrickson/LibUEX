@@ -1,0 +1,53 @@
+// Project Prefix Set For The Hungarian Notation For Use With Function Arguments
+
+g_ = Global
+    ↓
+s_ = Static
+    ↓
+tl = Thread local
+    ↓
+k = Const of
+p = Pointer to
+h = Handle of
+a = Array of
+cn = Count of
+    ↓
+u = Unsigned
+    ↓
+fl = FLOAT
+dl = DOUBLE
+fn = Function
+i = int/INT32
+l = long/INT64
+n = short/INT16
+s = String
+b = bool/BOOL
+by = INT8/BYTE/BOOLEAN
+c = char/CHAR
+at = Atom
+o = Struct/Object
+lb = label
+t = TIME/DATE
+sz = SIZE_T
+    ↓
+x = Index
+
+# composition:
+g_ -> s_ -> tl -> k p h a cn -> u -> fl dl fn i l n s b by c at o lb t sz -> x
+
+
+// Project Prefix Set For The Hungarian Notation For Use With Functions
+
+i_ = Internal Only
+    ↓
+m_ = Intended only for being put in a struct as a constant function pointer member
+    ↓
+s_ = Static
+
+# composition:
+i_ -> m_ -> s_
+
+
+// Project Prefix Set For The Hungarian Notation For Use With Types
+
+I_ = Internal Only
