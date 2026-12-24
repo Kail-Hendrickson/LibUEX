@@ -12,6 +12,7 @@ PVOID ZeroAllocateMemory(IN SIZE_T cnszBytes);
 PVOID ReallocateMemory(IN PVOID p, IN SIZE_T cnszBytes);
 VOID ReleaseMemory(IN PVOID p);
 PVOID ZeroMemory(IN PVOID p, IN SIZE_T szLen);
+PVOID CopyMemory(IN PVOID pSrc, IN PVOID pDest, IN SIZE_T szLen);
 PVOID SetMemory(OUT PVOID pDest, IN CHAR c, IN SIZE_T szLen);
 
 #ifdef __cplusplus
