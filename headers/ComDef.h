@@ -23,3 +23,4 @@
 #define NULL (void*)0
 #endif
 
+#define PATH_MAX 4096
