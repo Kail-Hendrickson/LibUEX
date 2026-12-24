@@ -4,3 +4,4 @@
 #include "ComDef.h"
 #include "Error.h"
 #include "ErrorCodes.h"
+#include "Mem.h"
