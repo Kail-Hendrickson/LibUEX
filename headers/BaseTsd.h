@@ -95,3 +95,5 @@ typedef const BOOL *PKBOOL;
 typedef const BOOLEAN *PKBOOLEAN;
 typedef const void *PKVOID;
 
+
+typedef PVOID HANDLE;
