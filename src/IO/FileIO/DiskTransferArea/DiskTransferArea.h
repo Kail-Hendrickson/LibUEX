@@ -9,6 +9,7 @@ VOID SetDTAMemorySaver(IN BOOL b);
 UINT8 GetDTAValidSectors();
 VOID SetDTAValidSectors(IN UINT8 ubyValue);
 BOOL SetDTAFilePath(IN PCHAR sPath);
+VOID SetDTAStat(IN struct stat Stat);
 
 #ifdef __cplusplus
 }

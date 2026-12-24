@@ -109,3 +109,7 @@ BOOL SetDTAFilePath(IN PCHAR sPath) {
     return TRUE;
 }
 
+VOID SetDTAStat(IN struct stat Stat) {
+    DiskTransferArea.Stat = Stat;
+    return;
+}
