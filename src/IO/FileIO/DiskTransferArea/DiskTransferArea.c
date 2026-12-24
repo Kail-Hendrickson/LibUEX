@@ -293,7 +293,7 @@ VOID SetDTAMemorySaver(IN BOOL b) {
 }
 
 VOID SetDTAFollowSymlinks(IN BOOL b) {
-    DiskTransferArea.FollowSymlinks = b;
+    DiskTransferArea.FollowSymLinks = b;
     return;
 }
 
