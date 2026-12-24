@@ -3,6 +3,7 @@
 #include "BaseTsd.h"
 #include "ComDef.h"
 #include "DeviceIO.h"
+#include "DiskTransferArea.h"
 #include "Error.h"
 #include "ErrorCodes.h"
 #include "Handle.h"
