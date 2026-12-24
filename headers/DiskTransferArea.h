@@ -10,9 +10,21 @@ extern "C" {
 HANDLE GetDTARootHandle();
 PCHAR GetDTAFilePath();
 PCHAR GetDTAFileName();
+DWORD GetDTAFileType();
+QWORD GetDTAInodeNumber();
+HANDLE GetDTAPermissions();
+HANDLE GetDTAUserHandle();
+HANDLE GetDTAGroupHandle();
+SIZE_T GetDTAFileSize();
+SIZE_T GetDTAHardLinkCount();
+NTIME_T GetDTAAccessTime();
+NTIME_T GetDTAModificationTime();
+NTIME_T GetDTAStatusChangeTime();
 BOOL GetDTAMemorySaver()
+BOOL GetDTAFollowSymlinks()
 
 VOID SetDTAMemorySaver(IN BOOL b);
+VOID SetDTAFollowSymlinks(IN BOOL b);
 
 #ifdef __cplusplus
 }

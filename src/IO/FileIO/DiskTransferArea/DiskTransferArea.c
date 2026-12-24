@@ -51,6 +51,224 @@ PCHAR GetDTAFileName() {
     return LastSlash + 1;
 }
 
+DWORD GetDTAFileType() {
+    if((DiskTransferArea.ValidSectors & 0b10) != 0b10) {
+        INT64 Error = __syscall4(__SYSCALL_newfstatat,
+            (INT64)GetHandleSource(DiskTransferArea.RootDirectoryHandle),
+            (INT64)DiskTransferArea.FilePath,
+            (INT64)&DiskTransferArea.Stat,
+            (INT64)(
+                ((DiskTransferArea.FollowSymLinks)?0:AT_SYMLINK_NOFOLLOW)
+                | AT_EMPTY_PATH
+                | AT_NO_AUTOMOUNT
+            )
+        );
+        if(Error != 0) {
+            SetLastError(Error);
+            return 0;
+        }
+    }
+    return (DWORD)((DiskTransferArea.Stat.st_mode & S_IFMT) >> 12);
+}
+
+QWORD GetDTAInodeNumber() {
+    if((DiskTransferArea.ValidSectors & 0b10) != 0b10) {
+        INT64 Error = __syscall4(__SYSCALL_newfstatat,
+            (INT64)GetHandleSource(DiskTransferArea.RootDirectoryHandle),
+            (INT64)DiskTransferArea.FilePath,
+            (INT64)&DiskTransferArea.Stat,
+            (INT64)(
+                ((DiskTransferArea.FollowSymLinks)?0:AT_SYMLINK_NOFOLLOW)
+                | AT_EMPTY_PATH
+                | AT_NO_AUTOMOUNT
+            )
+        );
+        if(Error != 0) {
+            SetLastError(Error);
+            return 0;
+        }
+    }
+	return (QWORD)DiskTransferArea.Stat.st_ino;
+}
+
+HANDLE GetDTAPermissions() {
+    if((DiskTransferArea.ValidSectors & 0b10) != 0b10) {
+        INT64 Error = __syscall4(__SYSCALL_newfstatat,
+            (INT64)GetHandleSource(DiskTransferArea.RootDirectoryHandle),
+            (INT64)DiskTransferArea.FilePath,
+            (INT64)&DiskTransferArea.Stat,
+            (INT64)(
+                ((DiskTransferArea.FollowSymLinks)?0:AT_SYMLINK_NOFOLLOW)
+                | AT_EMPTY_PATH
+                | AT_NO_AUTOMOUNT
+            )
+        );
+        if(Error != 0) {
+            SetLastError(Error);
+            return 0;
+        }
+    }
+	I_PermissisonHandle* handle = (I_PermissisonHandle*)AllocateMemory(sizeof(I_PermissisonHandle));
+    if (handle == NULL) {
+        SetLastError(ERROR_FAILED_MEMORY_ALLOCATION);
+        return (HANDLE)NULL;
+    }
+    handle->Perm = DiskTransferArea.Stat.st_mode & (S_ISUID | S_ISGID | S_ISVTX | S_IRWXU | S_IRWXG | S_IRWXO);
+    return (HANDLE)handle;
+}
+
+HANDLE GetDTAUserHandle() {
+    if((DiskTransferArea.ValidSectors & 0b10) != 0b10) {
+        INT64 Error = __syscall4(__SYSCALL_newfstatat,
+            (INT64)GetHandleSource(DiskTransferArea.RootDirectoryHandle),
+            (INT64)DiskTransferArea.FilePath,
+            (INT64)&DiskTransferArea.Stat,
+            (INT64)(
+                ((DiskTransferArea.FollowSymLinks)?0:AT_SYMLINK_NOFOLLOW)
+                | AT_EMPTY_PATH
+                | AT_NO_AUTOMOUNT
+            )
+        );
+        if(Error != 0) {
+            SetLastError(Error);
+            return 0;
+        }
+    }
+	I_UserHandle* handle = (I_UserHandle*)AllocateMemory(sizeof(I_UserHandle));
+    if (handle == NULL) {
+        SetLastError(ERROR_FAILED_MEMORY_ALLOCATION);
+        return (HANDLE)NULL;
+    }
+    handle->Uid = DiskTransferArea.Stat.st_uid;
+    return (HANDLE)handle;
+}
+
+HANDLE GetDTAGroupHandle() {
+    if((DiskTransferArea.ValidSectors & 0b10) != 0b10) {
+        INT64 Error = __syscall4(__SYSCALL_newfstatat,
+            (INT64)GetHandleSource(DiskTransferArea.RootDirectoryHandle),
+            (INT64)DiskTransferArea.FilePath,
+            (INT64)&DiskTransferArea.Stat,
+            (INT64)(
+                ((DiskTransferArea.FollowSymLinks)?0:AT_SYMLINK_NOFOLLOW)
+                | AT_EMPTY_PATH
+                | AT_NO_AUTOMOUNT
+            )
+        );
+        if(Error != 0) {
+            SetLastError(Error);
+            return 0;
+        }
+    }
+	I_GroupHandle* handle = (I_GroupHandle*)AllocateMemory(sizeof(I_GroupHandle));
+    if (handle == NULL) {
+        SetLastError(ERROR_FAILED_MEMORY_ALLOCATION);
+        return (HANDLE)NULL;
+    }
+    handle->Gid = DiskTransferArea.Stat.st_gid;
+    return (HANDLE)handle;
+}
+
+SIZE_T GetDTAFileSize() {
+    if((DiskTransferArea.ValidSectors & 0b10) != 0b10) {
+        INT64 Error = __syscall4(__SYSCALL_newfstatat,
+            (INT64)GetHandleSource(DiskTransferArea.RootDirectoryHandle),
+            (INT64)DiskTransferArea.FilePath,
+            (INT64)&DiskTransferArea.Stat,
+            (INT64)(
+                ((DiskTransferArea.FollowSymLinks)?0:AT_SYMLINK_NOFOLLOW)
+                | AT_EMPTY_PATH
+                | AT_NO_AUTOMOUNT
+            )
+        );
+        if(Error != 0) {
+            SetLastError(Error);
+            return 0;
+        }
+    }
+	return (SIZE_T)DiskTransferArea.Stat.st_size;
+}
+
+SIZE_T GetDTAHardLinkCount() {
+    if((DiskTransferArea.ValidSectors & 0b10) != 0b10) {
+        INT64 Error = __syscall4(__SYSCALL_newfstatat,
+            (INT64)GetHandleSource(DiskTransferArea.RootDirectoryHandle),
+            (INT64)DiskTransferArea.FilePath,
+            (INT64)&DiskTransferArea.Stat,
+            (INT64)(
+                ((DiskTransferArea.FollowSymLinks)?0:AT_SYMLINK_NOFOLLOW)
+                | AT_EMPTY_PATH
+                | AT_NO_AUTOMOUNT
+            )
+        );
+        if(Error != 0) {
+            SetLastError(Error);
+            return 0;
+        }
+    }
+	return (SIZE_T)DiskTransferArea.Stat.st_nlink;
+}
+
+NTIME_T GetDTAAccessTime() {
+    if((DiskTransferArea.ValidSectors & 0b10) != 0b10) {
+        INT64 Error = __syscall4(__SYSCALL_newfstatat,
+            (INT64)GetHandleSource(DiskTransferArea.RootDirectoryHandle),
+            (INT64)DiskTransferArea.FilePath,
+            (INT64)&DiskTransferArea.Stat,
+            (INT64)(
+                ((DiskTransferArea.FollowSymLinks)?0:AT_SYMLINK_NOFOLLOW)
+                | AT_EMPTY_PATH
+                | AT_NO_AUTOMOUNT
+            )
+        );
+        if(Error != 0) {
+            SetLastError(Error);
+            return 0;
+        }
+    }
+	return TimeSpecToNTIME_T(DiskTransferArea.Stat.st_atim);
+}
+
+NTIME_T GetDTAModificationTime() {
+    if((DiskTransferArea.ValidSectors & 0b10) != 0b10) {
+        INT64 Error = __syscall4(__SYSCALL_newfstatat,
+            (INT64)GetHandleSource(DiskTransferArea.RootDirectoryHandle),
+            (INT64)DiskTransferArea.FilePath,
+            (INT64)&DiskTransferArea.Stat,
+            (INT64)(
+                ((DiskTransferArea.FollowSymLinks)?0:AT_SYMLINK_NOFOLLOW)
+                | AT_EMPTY_PATH
+                | AT_NO_AUTOMOUNT
+            )
+        );
+        if(Error != 0) {
+            SetLastError(Error);
+            return 0;
+        }
+    }
+	return TimeSpecToNTIME_T(DiskTransferArea.Stat.st_mtim);
+}
+
+NTIME_T GetDTAStatusChangeTime() {
+    if((DiskTransferArea.ValidSectors & 0b10) != 0b10) {
+        INT64 Error = __syscall4(__SYSCALL_newfstatat,
+            (INT64)GetHandleSource(DiskTransferArea.RootDirectoryHandle),
+            (INT64)DiskTransferArea.FilePath,
+            (INT64)&DiskTransferArea.Stat,
+            (INT64)(
+                ((DiskTransferArea.FollowSymLinks)?0:AT_SYMLINK_NOFOLLOW)
+                | AT_EMPTY_PATH
+                | AT_NO_AUTOMOUNT
+            )
+        );
+        if(Error != 0) {
+            SetLastError(Error);
+            return 0;
+        }
+    }
+	return TimeSpecToNTIME_T(DiskTransferArea.Stat.st_ctim);
+}
+
 
 UINT8 GetDTAValidSectors() {
     return DiskTransferArea.ValidSectors;
@@ -60,6 +278,10 @@ BOOL GetDTAMemorySaver() {
     return DiskTransferArea.MemorySaver;
 }
 
+BOOL GetDTAFollowSymlinks() {
+    return DiskTransferArea.FollowSymLinks;
+}
+
 
 /////////////////////////////////////////////////
 // Setters                                     //
@@ -67,6 +289,11 @@ BOOL GetDTAMemorySaver() {
 
 VOID SetDTAMemorySaver(IN BOOL b) {
     DiskTransferArea.MemorySaver = b;
+    return;
+}
+
+VOID SetDTAFollowSymlinks(IN BOOL b) {
+    DiskTransferArea.FollowSymlinks = b;
     return;
 }
 

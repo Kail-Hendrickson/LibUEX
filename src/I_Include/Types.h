@@ -36,6 +36,7 @@ typedef struct {
 
 typedef struct {
     BOOL MemorySaver;
+    BOOL FollowSymLinks;
     UINT8 ValidSectors; // x1b == Sector 0 valid; 1xb == Sector 2 valid;
     /* DTA Sector 0 */ PCHAR FileName;
     /* DTA Sector 1 */ PCHAR FilePath;
@@ -43,6 +44,10 @@ typedef struct {
     /* DTA Sector 2 */ struct stat Stat; // We keep the stat data so we can lazily derive the details
     /* DTA Sector 3 */ HANDLE RootDirectoryHandle;
 } I_DTA; // DTA stands for Disk Transfer Area (msdos thing, mix of DTA and FCB ideas here)
+
+always_inline static inline NTIME_T TimeSpecToNTIME_T(struct timespec time) {
+    return (NTIME_T){(TIME_T)time.tv_sec, (UINT64)time.tv_nsec};
+}
 
 #ifdef __cplusplus
 }

@@ -97,3 +97,8 @@ typedef const void *PKVOID;
 
 
 typedef PVOID HANDLE;
+typedef INT64 TIME_T;
+typedef struct {
+    TIME_T Seconds;
+    UINT64 NanoSeconds;
+} NTIME_T;
