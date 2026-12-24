@@ -33,14 +33,14 @@ PCHAR GetDTAFileName() {
     if(DiskTransferArea.FilePath[PathLength - 1] == '/') {
         LastSlash = BoundedLastOccuranceOfCharacter(DiskTransferArea.FilePath, &DiskTransferArea.FilePath[PathLength - 2], '/');
         if (LastSlash == NULL) {
-            SetLastError(ERROR_INVALID_PATH);
+            SetLastError(ERROR_INVALID_ARGUMENT);
             return NULL;
         }
         goto Exit;
     }
     LastSlash = LastOccuranceOfCharacter(DiskTransferArea.FilePath, '/');
     if (LastSlash == NULL) {
-        SetLastError(ERROR_INVALID_PATH);
+        SetLastError(ERROR_INVALID_ARGUMENT);
         return NULL;
     }
     
