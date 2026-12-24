@@ -49,3 +49,13 @@ PCHAR GetDTAFileName() {
     return LastSlash + 1;
 }
 
+
+/////////////////////////////////////////////////
+// Setters                                     //
+/////////////////////////////////////////////////
+
+VOID SetDTAMemorySaver(IN BOOL b) {
+    DiskTransferArea.MemorySaver = b;
+    return;
+}
+
