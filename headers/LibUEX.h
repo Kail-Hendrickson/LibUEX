@@ -3,3 +3,4 @@
 #include "BaseTsd.h"
 #include "ComDef.h"
 #include "Error.h"
+#include "ErrorCodes.h"
