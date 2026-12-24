@@ -69,3 +69,43 @@ VOID SetDTAValidSectors(IN UINT8 ubyValue) {
     return;
 }
 
+BOOL SetDTAFilePath(IN PCHAR sPath) {
+    if(sPath == NULL) {
+        SetLastError(ERROR_INVALID_ARGUMENT);
+        return FALSE;
+    }
+
+    SIZE_T PathLength = StringLength(sPath) + 1;
+    PCHAR OldPointer = NULL;
+
+    // Unitialised check
+    if(DiskTransferArea.FilePath == NULL || DiskTransferArea.FilePathLength == 0) {
+        DiskTransferArea.FilePath = (PCHAR)AllocateMemory((PathLength > PATH_MAX)?PathLength:PATH_MAX);
+        DiskTransferArea.FilePathLength = (PathLength > PATH_MAX)?PathLength:PATH_MAX;
+    // Buffer too small check
+    } else if (PathLength > DiskTransferArea.FilePathLength) {
+        OldPointer = DiskTransferArea.FilePath;
+        DiskTransferArea.FilePath = (PCHAR)ReallocateMemory(DiskTransferArea.FilePath, PathLength);
+        DiskTransferArea.FilePathLength = PathLength;
+    // (DTA Memory Saver Logic) Path len under PATH_MAX and buffer len is over PATH_MAX check
+    } else if (PathLength <= PATH_MAX && DiskTransferArea.FilePathLength > PATH_MAX
+    && DiskTransferArea.MemorySaver) {
+        OldPointer = DiskTransferArea.FilePath;
+        // Shrink to save memory
+        DiskTransferArea.FilePath = (PCHAR)ReallocateMemory(DiskTransferArea.FilePath, PATH_MAX);
+        DiskTransferArea.FilePathLength = PATH_MAX;
+    }
+
+    if(DiskTransferArea.FilePath == NULL) {
+        if(OldPointer != NULL) ReleaseMemory(OldPointer);
+        DiskTransferArea.FilePathLength = 0;
+        SetDTAValidSectors(0);
+        SetLastError(ERROR_FAILED_MEMORY_ALLOCATION);
+        return FALSE;
+    }
+
+    SetDTAValidSectors(0);
+    CopyMemory(DiskTransferArea.FilePath, sPath, PathLength);
+    return TRUE;
+}
+
