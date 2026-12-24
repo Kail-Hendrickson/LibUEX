@@ -105,3 +105,8 @@ PVOID SetMemory(OUT PVOID pDest, IN CHAR c, IN SIZE_T szLen) {
 
 	return pDest;
 }
+
+PVOID ZeroMemory(PVOID IN p, SIZE_T szLen) {
+    return SetMemory(p, 0, szLen);
+}
+
