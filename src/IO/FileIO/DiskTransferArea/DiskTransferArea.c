@@ -71,6 +71,11 @@ VOID SetDTAValidSectors(IN UINT8 ubyValue) {
     return;
 }
 
+VOID SetDTARootHandle(IN HANDLE h) {
+    DiskTransferArea.RootDirectoryHandle = h;
+    return;
+}
+
 BOOL SetDTAFilePath(IN PCHAR sPath) {
     if(sPath == NULL) {
         SetLastError(ERROR_INVALID_ARGUMENT);
