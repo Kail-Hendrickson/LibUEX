@@ -1,4 +1,30 @@
-BSD 3-Clause License
+##THIRD-PARTY LICENSING TERMS
+
+This project may incorporate, use, adapt, modify, and combine code, libraries, documentation, and other materials obtained from third-party sources.
+
+Such materials may be integrated into the project's source code and combined with original contributions in ways that make their individual origins, authorship, or boundaries difficult or impractical to distinguish.
+
+The project's original contributions are licensed under the terms specified in the LICENSE file. Third-party materials remain subject to their respective original licenses and any applicable additional terms, conditions, requirements, notices, and disclaimers. A list of incorporated third-party materials and their governing license texts is maintained in the Third_Party_Licenses directory. That directory, together with any per-file notices or headers, is the primary inventory of third-party components and their licenses; users must consult it to determine which license governs any given third-party component. The inventory is maintained in good faith but is not a warranty of completeness or of provenance. The absence of a component from the inventory does not establish that it is an original contribution, nor that any particular license applies to it. Recipients must independently verify the governing license of any component they intend to use, modify, or redistribute.
+
+The project may contain original and third-party materials in integrated or combined form. This notice does not determine the legal characterization of any component; that characterization is governed by the applicable license and applicable law. The licensing terms applicable to each respective component are determined by its governing license.
+
+Where a component is subject to multiple licenses, or where the boundary between original and third-party material cannot be determined, all restrictions of all plausibly applicable licenses apply to that component. No permission, license, or freedom granted by any third-party license shall be deemed to apply to any component unless the component's provenance and governing license are established. Indeterminacy shall not be resolved in favor of any grant of permission.
+
+Users of this project must observe all applicable licensing conditions, attribution requirements, redistribution restrictions, notice obligations, and disclaimers associated with incorporated third-party materials. This includes reproducing applicable notices and license texts in documentation and/or other materials accompanying binary distributions.
+
+The inclusion, integration, modification, or distribution of third-party materials within this project does not, by itself, extend the licensing terms of those materials to independently licensed original contributions. Likewise, the license governing the project's original contributions does not modify, replace, override, or supersede the licensing terms governing third-party materials.
+
+No permission, license, patent grant, warranty disclaimer, or other right granted by any third-party license shall be deemed to extend to, apply to, or be available for the project's original contributions. Original contributions are governed solely by the LICENSE file. Where a portion of a file is established to be third-party material, the applicable third-party license's restrictions govern that portion; no permission granted by that third-party license extends to any other portion of the file or to the project's original contributions. Recipients acquire rights in the project's original contributions solely under the terms of the LICENSE file, and rights in third-party materials solely under the applicable third-party licenses.
+
+Nothing in these terms is intended to revoke, restrict, diminish, or otherwise interfere with any rights, permissions, or protections granted by the respective third-party licenses.
+
+The disclaimers and limitations of liability contained in the LICENSE file and in the applicable third-party licenses apply to the respective components to which they pertain. This preamble does not itself grant any warranty, and does not extend any disclaimer or limitation beyond the component to which it applies. No patent rights are granted by this preamble, and no trademark or service-mark rights are granted except as required for reasonable and customary use in describing the origin of the project's original contributions.
+
+This preamble is a notice, not a license, and does not itself grant or modify any rights.
+
+
+
+##BSD 3-Clause License
 
 Copyright (c) 2026, Kail Hendrickson
 
