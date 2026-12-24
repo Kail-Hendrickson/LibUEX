@@ -256,3 +256,14 @@ PVOID MoveMemory(PVOID OUT pDest, PVOID IN pSrc, SIZE_T szLen) {
 	return pDest;
 }
 
+INT CompareMemory(PKVOID p1, PKVOID p2, SIZE_T szLen) {
+    PKUCHAR a = (PKUCHAR)p1;
+    PKUCHAR b = (PKUCHAR)p2;
+
+    while (szLen--) {
+        if (*a != *b) return (INT)*a - (INT)*b;
+        a++;
+        b++;
+    }
+    return 0;
+}
