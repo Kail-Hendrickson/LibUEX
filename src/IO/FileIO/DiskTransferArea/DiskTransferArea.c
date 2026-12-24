@@ -50,6 +50,11 @@ PCHAR GetDTAFileName() {
 }
 
 
+UINT8 GetDTAValidSectors() {
+    return DiskTransferArea.ValidSectors;
+}
+
+
 /////////////////////////////////////////////////
 // Setters                                     //
 /////////////////////////////////////////////////

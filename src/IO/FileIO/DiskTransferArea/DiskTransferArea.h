@@ -6,6 +6,7 @@ extern "C" {
 #endif
 
 VOID SetDTAMemorySaver(IN BOOL b);
+UINT8 GetDTAValidSectors();
 
 #ifdef __cplusplus
 }
