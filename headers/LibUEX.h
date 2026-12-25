@@ -2,6 +2,7 @@
 
 #include "BaseTsd.h"
 #include "ComDef.h"
+#include "ConsoleIO.h"
 #include "DeviceIO.h"
 #include "DiskTransferArea.h"
 #include "Error.h"
