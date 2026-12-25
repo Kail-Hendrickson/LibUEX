@@ -9,3 +9,4 @@
 #include "Handle.h"
 #include "Mem.h"
 #include "Str.h"
+#include "User.h"
