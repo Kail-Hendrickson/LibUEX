@@ -113,7 +113,7 @@ HANDLE GetDTAPermissions() {
         SetLastError(ERROR_FAILED_MEMORY_ALLOCATION);
         return (HANDLE)NULL;
     }
-    h->Id = I_PermissisonHandle_Id;
+    CopyMemory(h->Id, I_PermissisonHandle_Id, HANDLE_ID_LENGTH);
     h->Perm = DiskTransferArea.Stat.st_mode & (S_ISUID | S_ISGID | S_ISVTX | S_IRWXU | S_IRWXG | S_IRWXO);
     return (HANDLE)h;
 }
@@ -140,7 +140,7 @@ HANDLE GetDTAUserHandle() {
         SetLastError(ERROR_FAILED_MEMORY_ALLOCATION);
         return (HANDLE)NULL;
     }
-    h->Id = I_UserHandle_Id;
+    CopyMemory(h->Id, I_UserHandle_Id, HANDLE_ID_LENGTH);
     h->Uid = DiskTransferArea.Stat.st_uid;
     return (HANDLE)h;
 }
@@ -167,7 +167,7 @@ HANDLE GetDTAGroupHandle() {
         SetLastError(ERROR_FAILED_MEMORY_ALLOCATION);
         return (HANDLE)NULL;
     }
-    h->Id = I_GroupHandle_Id;
+    CopyMemory(h->Id, I_GroupHandle_Id, HANDLE_ID_LENGTH);
     h->Gid = DiskTransferArea.Stat.st_gid;
     return (HANDLE)h;
 }
