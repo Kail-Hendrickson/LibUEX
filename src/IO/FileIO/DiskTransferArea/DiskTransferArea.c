@@ -108,13 +108,14 @@ HANDLE GetDTAPermissions() {
             return 0;
         }
     }
-	I_PermissisonHandle* handle = (I_PermissisonHandle*)AllocateMemory(sizeof(I_PermissisonHandle));
-    if (handle == NULL) {
+	I_PermissisonHandle* h = (I_PermissisonHandle*)AllocateMemory(sizeof(I_PermissisonHandle));
+    if (h == NULL) {
         SetLastError(ERROR_FAILED_MEMORY_ALLOCATION);
         return (HANDLE)NULL;
     }
-    handle->Perm = DiskTransferArea.Stat.st_mode & (S_ISUID | S_ISGID | S_ISVTX | S_IRWXU | S_IRWXG | S_IRWXO);
-    return (HANDLE)handle;
+    h->Id = I_PermissisonHandle_Id;
+    h->Perm = DiskTransferArea.Stat.st_mode & (S_ISUID | S_ISGID | S_ISVTX | S_IRWXU | S_IRWXG | S_IRWXO);
+    return (HANDLE)h;
 }
 
 HANDLE GetDTAUserHandle() {
@@ -134,13 +135,14 @@ HANDLE GetDTAUserHandle() {
             return 0;
         }
     }
-	I_UserHandle* handle = (I_UserHandle*)AllocateMemory(sizeof(I_UserHandle));
-    if (handle == NULL) {
+	I_UserHandle* h = (I_UserHandle*)AllocateMemory(sizeof(I_UserHandle));
+    if (h == NULL) {
         SetLastError(ERROR_FAILED_MEMORY_ALLOCATION);
         return (HANDLE)NULL;
     }
-    handle->Uid = DiskTransferArea.Stat.st_uid;
-    return (HANDLE)handle;
+    h->Id = I_UserHandle_Id;
+    h->Uid = DiskTransferArea.Stat.st_uid;
+    return (HANDLE)h;
 }
 
 HANDLE GetDTAGroupHandle() {
@@ -160,13 +162,16 @@ HANDLE GetDTAGroupHandle() {
             return 0;
         }
     }
-	I_GroupHandle* handle = (I_GroupHandle*)AllocateMemory(sizeof(I_GroupHandle));
-    if (handle == NULL) {
+	I_GroupHandle* h = (I_GroupHandle*)AllocateMemory(sizeof(I_GroupHandle));
+    if (h == NULL) {
         SetLastError(ERROR_FAILED_MEMORY_ALLOCATION);
         return (HANDLE)NULL;
     }
-    handle->Gid = DiskTransferArea.Stat.st_gid;
-    return (HANDLE)handle;
+    h->Id = I_GroupHandle_Id;
+    h->Gid = DiskTransferArea.Stat.st_gid;
+    return (HANDLE)h;
+}
+
 }
 
 SIZE_T GetDTAFileSize() {
