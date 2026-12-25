@@ -223,7 +223,7 @@ NTIME_T GetDTAAccessTime() {
         );
         if(Error != 0) {
             SetLastError(Error);
-            return 0;
+            return (NTIME_T){0};
         }
     }
 	return TimeSpecToNTIME_T(DiskTransferArea.Stat.st_atim);
@@ -243,7 +243,7 @@ NTIME_T GetDTAModificationTime() {
         );
         if(Error != 0) {
             SetLastError(Error);
-            return 0;
+            return (NTIME_T){0};
         }
     }
 	return TimeSpecToNTIME_T(DiskTransferArea.Stat.st_mtim);
@@ -263,7 +263,7 @@ NTIME_T GetDTAStatusChangeTime() {
         );
         if(Error != 0) {
             SetLastError(Error);
-            return 0;
+            return (NTIME_T){0};
         }
     }
 	return TimeSpecToNTIME_T(DiskTransferArea.Stat.st_ctim);
