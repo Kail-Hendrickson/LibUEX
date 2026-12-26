@@ -7,7 +7,9 @@
 extern "C" {
 #endif
 
+
 HANDLE GetCurrentUser(VOID);
+
 
 #ifdef __cplusplus
 }

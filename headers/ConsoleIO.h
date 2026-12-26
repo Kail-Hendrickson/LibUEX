@@ -7,7 +7,9 @@
 extern "C" {
 #endif
 
+
 BOOL HangUpVirtualConsole(VOID);
+
 
 #ifdef __cplusplus
 }

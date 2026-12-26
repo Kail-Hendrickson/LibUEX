@@ -7,6 +7,7 @@
 extern "C" {
 #endif
 
+
 // String Manipulation
 PCHAR CopyString(IN OUT PCHAR sDest, IN PKCHAR sSrc);
 PCHAR BoundedCopyString(IN OUT PCHAR sDest, IN PKCHAR sSrc, IN SIZE_T szLength);
@@ -25,6 +26,7 @@ PCHAR FirstOccuranceOfSubstring(IN PKCHAR sSrc, IN PKCHAR sSubstring);
 PCHAR BoundedFirstOccuranceOfSubstring(IN PKCHAR sSrc1, IN PKCHAR sSrc2, IN PKCHAR sSubstring);
 PCHAR LastOccuranceOfSubstring(IN PKCHAR sSrc, IN PKCHAR sSubstring);
 PCHAR BoundedLastOccuranceOfSubstring(IN PKCHAR sSrc1, IN PKCHAR sSrc2, IN PKCHAR sSubstring);
+
 
 #ifdef __cplusplus
 }

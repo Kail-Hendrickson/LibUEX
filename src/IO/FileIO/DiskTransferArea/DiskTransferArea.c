@@ -327,6 +327,7 @@ BOOL GetDTAFollowSymlinks() {
 // Setters                                     //
 /////////////////////////////////////////////////
 
+
 VOID SetDTAMemorySaver(IN BOOL b) {
     I_DTA* DTAInstance = (DTARedirect == NULL && RedirectDTA == TRUE)?&DiskTransferArea:DTARedirect;
     DTAInstance->MemorySaver = b;

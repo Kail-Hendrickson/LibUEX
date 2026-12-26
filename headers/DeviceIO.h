@@ -8,7 +8,9 @@
 extern "C" {
 #endif
 
+
 INT IOControl(IN HANDLE h, IN UINT64 op, IN PVOID p);
+
 
 #ifdef __cplusplus
 }

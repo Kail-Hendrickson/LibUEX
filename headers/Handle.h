@@ -7,6 +7,7 @@
 extern "C" {
 #endif
 
+
 INT64 GetHandleSource(HANDLE h);
 BOOL IsFileHandle(HANDLE h);
 BOOL IsUserHandle(HANDLE h);
@@ -15,6 +16,7 @@ BOOL IsPermissisonHandle(HANDLE h);
 // BOOL CloseHandle(IN HANDLE h);
 // HANDLE GetHandleInformation(IN HANDLE h);
 // HANDLE DuplicateHandle(IN HANDLE h);
+
 
 #ifdef __cplusplus
 }

@@ -8,7 +8,9 @@
 extern "C" {
 #endif
 
+
 HANDLE Open(IN PKCHAR ksPath, IN INT iFlags);
+
 
 #ifdef __cplusplus
 }
