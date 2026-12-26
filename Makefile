@@ -51,9 +51,11 @@ $(NAME): $(OBJS)
 
 %.o: %.c
 	$(CC) $(CFLAGS) -c $< -o $@
+	echo "$(notdir $<) done..."
 
 %.o: %.cpp
 	$(CXX) $(CXXFLAGS) -c $< -o $@
+	echo "$(notdir $<) done..."
 
 clean:
 	rm -f $(OBJS) $(NAME) $(OBJS:.o=.d)
