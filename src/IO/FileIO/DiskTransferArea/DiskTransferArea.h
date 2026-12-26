@@ -5,6 +5,8 @@
 extern "C" {
 #endif
 
+extern thread_local BOOL RedirectDTA;
+
 UINT8 GetDTAValidSectors();
 VOID SetDTARootHandle(IN HANDLE h);
 VOID SetDTAValidSectors(IN UINT8 ubyValue);

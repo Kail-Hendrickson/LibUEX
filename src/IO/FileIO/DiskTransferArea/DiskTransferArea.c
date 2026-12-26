@@ -4,6 +4,25 @@
 
 // True to enable the DTA memory saver by default
 thread_local static I_DTA DiskTransferArea = (I_DTA){.MemorySaver = TRUE};
+thread_local static I_DTA* DTARedirect = NULL;
+thread_local BOOL RedirectDTA = TRUE; 
+    /* ^- To be set temporarily by DTA setting operations such as 
+    Open to prevent overwriting an external DTA store */
+
+
+SIZE_T SizeOfDTA(VOID) {
+    return sizeof(I_DTA);
+}
+
+VOID RedirectDTAOperations(PVOID pDTA) {
+    DTARedirect = pDTA;
+    return;
+}
+
+VOID StopRedirectDTAOperations(VOID) {
+    DTARedirect = NULL;
+    return;
+}
 
 
 /////////////////////////////////////////////////
@@ -12,53 +31,57 @@ thread_local static I_DTA DiskTransferArea = (I_DTA){.MemorySaver = TRUE};
 
 
 PCHAR GetDTAFilePath() {
-    PCHAR Path = DiskTransferArea.FilePath;
+    I_DTA* DTAInstance = (DTARedirect == NULL && RedirectDTA == TRUE && RedirectDTA == TRUE)?&DiskTransferArea:DTARedirect;
+    PCHAR Path = DTAInstance->FilePath;
 	if(Path != NULL) return Path;
     SetLastError(ERROR_INVALID_INTERNAL_STATE);
     return NULL;
 }
 
 HANDLE GetDTARootHandle() {
-    HANDLE h = DiskTransferArea.RootDirectoryHandle;
+    I_DTA* DTAInstance = (DTARedirect == NULL && RedirectDTA == TRUE)?&DiskTransferArea:DTARedirect;
+    HANDLE h = DTAInstance->RootDirectoryHandle;
 	if(h != NULL) return h;
     SetLastError(ERROR_INVALID_INTERNAL_STATE);
     return NULL;
 }
 
 PCHAR GetDTAFileName() {
-    if((DiskTransferArea.ValidSectors & 1) == 1) {
-        return DiskTransferArea.FileName;
+    I_DTA* DTAInstance = (DTARedirect == NULL && RedirectDTA == TRUE)?&DiskTransferArea:DTARedirect;
+    if((DTAInstance->ValidSectors & 1) == 1) {
+        return DTAInstance->FileName;
     }
-    if (DiskTransferArea.FilePath == NULL) {
+    if (DTAInstance->FilePath == NULL) {
         SetLastError(ERROR_INVALID_INTERNAL_STATE);
         return NULL;
     }
-    SIZE_T PathLength = StringLength(DiskTransferArea.FilePath);
+    SIZE_T PathLength = StringLength(DTAInstance->FilePath);
     if(PathLength == 1) return NULL;
 
     PCHAR LastSlash;
-    if(DiskTransferArea.FilePath[PathLength - 1] == '/') {
-        LastSlash = BoundedLastOccuranceOfCharacter(DiskTransferArea.FilePath, &DiskTransferArea.FilePath[PathLength - 2], '/');
+    if(DTAInstance->FilePath[PathLength - 1] == '/') {
+        LastSlash = BoundedLastOccuranceOfCharacter(DTAInstance->FilePath, &DTAInstance->FilePath[PathLength - 2], '/');
     } else {
-        LastSlash = LastOccuranceOfCharacter(DiskTransferArea.FilePath, '/');
+        LastSlash = LastOccuranceOfCharacter(DTAInstance->FilePath, '/');
     }
 
     if (LastSlash == NULL) {
         SetDTAValidSectors(GetDTAValidSectors() | 1);
-        return DiskTransferArea.FilePath;
+        return DTAInstance->FilePath;
     }
     SetDTAValidSectors(GetDTAValidSectors() | 1);
     return LastSlash + 1;
 }
 
 DWORD GetDTAFileType() {
-    if((DiskTransferArea.ValidSectors & 0b10) != 0b10) {
+    I_DTA* DTAInstance = (DTARedirect == NULL && RedirectDTA == TRUE)?&DiskTransferArea:DTARedirect;
+    if((DTAInstance->ValidSectors & 0b10) != 0b10) {
         INT64 Error = __syscall4(__SYSCALL_newfstatat,
-            (INT64)GetHandleSource(DiskTransferArea.RootDirectoryHandle),
-            (INT64)DiskTransferArea.FilePath,
-            (INT64)&DiskTransferArea.Stat,
+            (INT64)GetHandleSource(DTAInstance->RootDirectoryHandle),
+            (INT64)DTAInstance->FilePath,
+            (INT64)&DTAInstance->Stat,
             (INT64)(
-                ((DiskTransferArea.FollowSymLinks)?0:AT_SYMLINK_NOFOLLOW)
+                ((DTAInstance->FollowSymLinks)?0:AT_SYMLINK_NOFOLLOW)
                 | AT_EMPTY_PATH
                 | AT_NO_AUTOMOUNT
             )
@@ -68,17 +91,18 @@ DWORD GetDTAFileType() {
             return 0;
         }
     }
-    return (DWORD)((DiskTransferArea.Stat.st_mode & S_IFMT) >> 12);
+    return (DWORD)((DTAInstance->Stat.st_mode & S_IFMT) >> 12);
 }
 
 QWORD GetDTAInodeNumber() {
-    if((DiskTransferArea.ValidSectors & 0b10) != 0b10) {
+    I_DTA* DTAInstance = (DTARedirect == NULL && RedirectDTA == TRUE)?&DiskTransferArea:DTARedirect;
+    if((DTAInstance->ValidSectors & 0b10) != 0b10) {
         INT64 Error = __syscall4(__SYSCALL_newfstatat,
-            (INT64)GetHandleSource(DiskTransferArea.RootDirectoryHandle),
-            (INT64)DiskTransferArea.FilePath,
-            (INT64)&DiskTransferArea.Stat,
+            (INT64)GetHandleSource(DTAInstance->RootDirectoryHandle),
+            (INT64)DTAInstance->FilePath,
+            (INT64)&DTAInstance->Stat,
             (INT64)(
-                ((DiskTransferArea.FollowSymLinks)?0:AT_SYMLINK_NOFOLLOW)
+                ((DTAInstance->FollowSymLinks)?0:AT_SYMLINK_NOFOLLOW)
                 | AT_EMPTY_PATH
                 | AT_NO_AUTOMOUNT
             )
@@ -88,17 +112,18 @@ QWORD GetDTAInodeNumber() {
             return 0;
         }
     }
-	return (QWORD)DiskTransferArea.Stat.st_ino;
+	return (QWORD)DTAInstance->Stat.st_ino;
 }
 
 HANDLE GetDTAPermissions() {
-    if((DiskTransferArea.ValidSectors & 0b10) != 0b10) {
+    I_DTA* DTAInstance = (DTARedirect == NULL && RedirectDTA == TRUE)?&DiskTransferArea:DTARedirect;
+    if((DTAInstance->ValidSectors & 0b10) != 0b10) {
         INT64 Error = __syscall4(__SYSCALL_newfstatat,
-            (INT64)GetHandleSource(DiskTransferArea.RootDirectoryHandle),
-            (INT64)DiskTransferArea.FilePath,
-            (INT64)&DiskTransferArea.Stat,
+            (INT64)GetHandleSource(DTAInstance->RootDirectoryHandle),
+            (INT64)DTAInstance->FilePath,
+            (INT64)&DTAInstance->Stat,
             (INT64)(
-                ((DiskTransferArea.FollowSymLinks)?0:AT_SYMLINK_NOFOLLOW)
+                ((DTAInstance->FollowSymLinks)?0:AT_SYMLINK_NOFOLLOW)
                 | AT_EMPTY_PATH
                 | AT_NO_AUTOMOUNT
             )
@@ -114,18 +139,19 @@ HANDLE GetDTAPermissions() {
         return (HANDLE)NULL;
     }
     CopyMemory(h->Id, I_PermissisonHandle_Id, HANDLE_ID_LENGTH);
-    h->Perm = DiskTransferArea.Stat.st_mode & (S_ISUID | S_ISGID | S_ISVTX | S_IRWXU | S_IRWXG | S_IRWXO);
+    h->Perm = DTAInstance->Stat.st_mode & (S_ISUID | S_ISGID | S_ISVTX | S_IRWXU | S_IRWXG | S_IRWXO);
     return (HANDLE)h;
 }
 
 HANDLE GetDTAUserHandle() {
-    if((DiskTransferArea.ValidSectors & 0b10) != 0b10) {
+    I_DTA* DTAInstance = (DTARedirect == NULL && RedirectDTA == TRUE)?&DiskTransferArea:DTARedirect;
+    if((DTAInstance->ValidSectors & 0b10) != 0b10) {
         INT64 Error = __syscall4(__SYSCALL_newfstatat,
-            (INT64)GetHandleSource(DiskTransferArea.RootDirectoryHandle),
-            (INT64)DiskTransferArea.FilePath,
-            (INT64)&DiskTransferArea.Stat,
+            (INT64)GetHandleSource(DTAInstance->RootDirectoryHandle),
+            (INT64)DTAInstance->FilePath,
+            (INT64)&DTAInstance->Stat,
             (INT64)(
-                ((DiskTransferArea.FollowSymLinks)?0:AT_SYMLINK_NOFOLLOW)
+                ((DTAInstance->FollowSymLinks)?0:AT_SYMLINK_NOFOLLOW)
                 | AT_EMPTY_PATH
                 | AT_NO_AUTOMOUNT
             )
@@ -141,18 +167,19 @@ HANDLE GetDTAUserHandle() {
         return (HANDLE)NULL;
     }
     CopyMemory(h->Id, I_UserHandle_Id, HANDLE_ID_LENGTH);
-    h->Uid = DiskTransferArea.Stat.st_uid;
+    h->Uid = DTAInstance->Stat.st_uid;
     return (HANDLE)h;
 }
 
 HANDLE GetDTAGroupHandle() {
-    if((DiskTransferArea.ValidSectors & 0b10) != 0b10) {
+    I_DTA* DTAInstance = (DTARedirect == NULL && RedirectDTA == TRUE)?&DiskTransferArea:DTARedirect;
+    if((DTAInstance->ValidSectors & 0b10) != 0b10) {
         INT64 Error = __syscall4(__SYSCALL_newfstatat,
-            (INT64)GetHandleSource(DiskTransferArea.RootDirectoryHandle),
-            (INT64)DiskTransferArea.FilePath,
-            (INT64)&DiskTransferArea.Stat,
+            (INT64)GetHandleSource(DTAInstance->RootDirectoryHandle),
+            (INT64)DTAInstance->FilePath,
+            (INT64)&DTAInstance->Stat,
             (INT64)(
-                ((DiskTransferArea.FollowSymLinks)?0:AT_SYMLINK_NOFOLLOW)
+                ((DTAInstance->FollowSymLinks)?0:AT_SYMLINK_NOFOLLOW)
                 | AT_EMPTY_PATH
                 | AT_NO_AUTOMOUNT
             )
@@ -168,20 +195,21 @@ HANDLE GetDTAGroupHandle() {
         return (HANDLE)NULL;
     }
     CopyMemory(h->Id, I_GroupHandle_Id, HANDLE_ID_LENGTH);
-    h->Gid = DiskTransferArea.Stat.st_gid;
+    h->Gid = DTAInstance->Stat.st_gid;
     return (HANDLE)h;
 }
 
 }
 
 SIZE_T GetDTAFileSize() {
-    if((DiskTransferArea.ValidSectors & 0b10) != 0b10) {
+    I_DTA* DTAInstance = (DTARedirect == NULL && RedirectDTA == TRUE)?&DiskTransferArea:DTARedirect;
+    if((DTAInstance->ValidSectors & 0b10) != 0b10) {
         INT64 Error = __syscall4(__SYSCALL_newfstatat,
-            (INT64)GetHandleSource(DiskTransferArea.RootDirectoryHandle),
-            (INT64)DiskTransferArea.FilePath,
-            (INT64)&DiskTransferArea.Stat,
+            (INT64)GetHandleSource(DTAInstance->RootDirectoryHandle),
+            (INT64)DTAInstance->FilePath,
+            (INT64)&DTAInstance->Stat,
             (INT64)(
-                ((DiskTransferArea.FollowSymLinks)?0:AT_SYMLINK_NOFOLLOW)
+                ((DTAInstance->FollowSymLinks)?0:AT_SYMLINK_NOFOLLOW)
                 | AT_EMPTY_PATH
                 | AT_NO_AUTOMOUNT
             )
@@ -191,17 +219,18 @@ SIZE_T GetDTAFileSize() {
             return 0;
         }
     }
-	return (SIZE_T)DiskTransferArea.Stat.st_size;
+	return (SIZE_T)DTAInstance->Stat.st_size;
 }
 
 SIZE_T GetDTAHardLinkCount() {
-    if((DiskTransferArea.ValidSectors & 0b10) != 0b10) {
+    I_DTA* DTAInstance = (DTARedirect == NULL && RedirectDTA == TRUE)?&DiskTransferArea:DTARedirect;
+    if((DTAInstance->ValidSectors & 0b10) != 0b10) {
         INT64 Error = __syscall4(__SYSCALL_newfstatat,
-            (INT64)GetHandleSource(DiskTransferArea.RootDirectoryHandle),
-            (INT64)DiskTransferArea.FilePath,
-            (INT64)&DiskTransferArea.Stat,
+            (INT64)GetHandleSource(DTAInstance->RootDirectoryHandle),
+            (INT64)DTAInstance->FilePath,
+            (INT64)&DTAInstance->Stat,
             (INT64)(
-                ((DiskTransferArea.FollowSymLinks)?0:AT_SYMLINK_NOFOLLOW)
+                ((DTAInstance->FollowSymLinks)?0:AT_SYMLINK_NOFOLLOW)
                 | AT_EMPTY_PATH
                 | AT_NO_AUTOMOUNT
             )
@@ -211,17 +240,18 @@ SIZE_T GetDTAHardLinkCount() {
             return 0;
         }
     }
-	return (SIZE_T)DiskTransferArea.Stat.st_nlink;
+	return (SIZE_T)DTAInstance->Stat.st_nlink;
 }
 
 NTIME_T GetDTAAccessTime() {
-    if((DiskTransferArea.ValidSectors & 0b10) != 0b10) {
+    I_DTA* DTAInstance = (DTARedirect == NULL && RedirectDTA == TRUE)?&DiskTransferArea:DTARedirect;
+    if((DTAInstance->ValidSectors & 0b10) != 0b10) {
         INT64 Error = __syscall4(__SYSCALL_newfstatat,
-            (INT64)GetHandleSource(DiskTransferArea.RootDirectoryHandle),
-            (INT64)DiskTransferArea.FilePath,
-            (INT64)&DiskTransferArea.Stat,
+            (INT64)GetHandleSource(DTAInstance->RootDirectoryHandle),
+            (INT64)DTAInstance->FilePath,
+            (INT64)&DTAInstance->Stat,
             (INT64)(
-                ((DiskTransferArea.FollowSymLinks)?0:AT_SYMLINK_NOFOLLOW)
+                ((DTAInstance->FollowSymLinks)?0:AT_SYMLINK_NOFOLLOW)
                 | AT_EMPTY_PATH
                 | AT_NO_AUTOMOUNT
             )
@@ -231,17 +261,18 @@ NTIME_T GetDTAAccessTime() {
             return (NTIME_T){0};
         }
     }
-	return TimeSpecToNTIME_T(DiskTransferArea.Stat.st_atim);
+	return TimeSpecToNTIME_T(DTAInstance->Stat.st_atim);
 }
 
 NTIME_T GetDTAModificationTime() {
-    if((DiskTransferArea.ValidSectors & 0b10) != 0b10) {
+    I_DTA* DTAInstance = (DTARedirect == NULL && RedirectDTA == TRUE)?&DiskTransferArea:DTARedirect;
+    if((DTAInstance->ValidSectors & 0b10) != 0b10) {
         INT64 Error = __syscall4(__SYSCALL_newfstatat,
-            (INT64)GetHandleSource(DiskTransferArea.RootDirectoryHandle),
-            (INT64)DiskTransferArea.FilePath,
-            (INT64)&DiskTransferArea.Stat,
+            (INT64)GetHandleSource(DTAInstance->RootDirectoryHandle),
+            (INT64)DTAInstance->FilePath,
+            (INT64)&DTAInstance->Stat,
             (INT64)(
-                ((DiskTransferArea.FollowSymLinks)?0:AT_SYMLINK_NOFOLLOW)
+                ((DTAInstance->FollowSymLinks)?0:AT_SYMLINK_NOFOLLOW)
                 | AT_EMPTY_PATH
                 | AT_NO_AUTOMOUNT
             )
@@ -251,17 +282,18 @@ NTIME_T GetDTAModificationTime() {
             return (NTIME_T){0};
         }
     }
-	return TimeSpecToNTIME_T(DiskTransferArea.Stat.st_mtim);
+	return TimeSpecToNTIME_T(DTAInstance->Stat.st_mtim);
 }
 
 NTIME_T GetDTAStatusChangeTime() {
-    if((DiskTransferArea.ValidSectors & 0b10) != 0b10) {
+    I_DTA* DTAInstance = (DTARedirect == NULL && RedirectDTA == TRUE)?&DiskTransferArea:DTARedirect;
+    if((DTAInstance->ValidSectors & 0b10) != 0b10) {
         INT64 Error = __syscall4(__SYSCALL_newfstatat,
-            (INT64)GetHandleSource(DiskTransferArea.RootDirectoryHandle),
-            (INT64)DiskTransferArea.FilePath,
-            (INT64)&DiskTransferArea.Stat,
+            (INT64)GetHandleSource(DTAInstance->RootDirectoryHandle),
+            (INT64)DTAInstance->FilePath,
+            (INT64)&DTAInstance->Stat,
             (INT64)(
-                ((DiskTransferArea.FollowSymLinks)?0:AT_SYMLINK_NOFOLLOW)
+                ((DTAInstance->FollowSymLinks)?0:AT_SYMLINK_NOFOLLOW)
                 | AT_EMPTY_PATH
                 | AT_NO_AUTOMOUNT
             )
@@ -271,20 +303,23 @@ NTIME_T GetDTAStatusChangeTime() {
             return (NTIME_T){0};
         }
     }
-	return TimeSpecToNTIME_T(DiskTransferArea.Stat.st_ctim);
+	return TimeSpecToNTIME_T(DTAInstance->Stat.st_ctim);
 }
 
 
 UINT8 GetDTAValidSectors() {
-    return DiskTransferArea.ValidSectors;
+    I_DTA* DTAInstance = (DTARedirect == NULL && RedirectDTA == TRUE)?&DiskTransferArea:DTARedirect;
+    return DTAInstance->ValidSectors;
 }
 
 BOOL GetDTAMemorySaver() {
-    return DiskTransferArea.MemorySaver;
+    I_DTA* DTAInstance = (DTARedirect == NULL && RedirectDTA == TRUE)?&DiskTransferArea:DTARedirect;
+    return DTAInstance->MemorySaver;
 }
 
 BOOL GetDTAFollowSymlinks() {
-    return DiskTransferArea.FollowSymLinks;
+    I_DTA* DTAInstance = (DTARedirect == NULL && RedirectDTA == TRUE)?&DiskTransferArea:DTARedirect;
+    return DTAInstance->FollowSymLinks;
 }
 
 
@@ -293,27 +328,32 @@ BOOL GetDTAFollowSymlinks() {
 /////////////////////////////////////////////////
 
 VOID SetDTAMemorySaver(IN BOOL b) {
-    DiskTransferArea.MemorySaver = b;
+    I_DTA* DTAInstance = (DTARedirect == NULL && RedirectDTA == TRUE)?&DiskTransferArea:DTARedirect;
+    DTAInstance->MemorySaver = b;
     return;
 }
 
 VOID SetDTAFollowSymlinks(IN BOOL b) {
-    DiskTransferArea.FollowSymLinks = b;
+    I_DTA* DTAInstance = (DTARedirect == NULL && RedirectDTA == TRUE)?&DiskTransferArea:DTARedirect;
+    DTAInstance->FollowSymLinks = b;
     return;
 }
 
 VOID SetDTAValidSectors(IN UINT8 ubyValue) {
-    DiskTransferArea.ValidSectors = ubyValue;
+    I_DTA* DTAInstance = (DTARedirect == NULL && RedirectDTA == TRUE)?&DiskTransferArea:DTARedirect;
+    DTAInstance->ValidSectors = ubyValue;
     return;
 }
 
 VOID SetDTARootHandle(IN HANDLE h) {
-    DiskTransferArea.RootDirectoryHandle = h;
+    I_DTA* DTAInstance = (DTARedirect == NULL && RedirectDTA == TRUE)?&DiskTransferArea:DTARedirect;
+    DTAInstance->RootDirectoryHandle = h;
     SetDTAValidSectors(0);
     return;
 }
 
 BOOL SetDTAFilePath(IN PCHAR sPath) {
+    I_DTA* DTAInstance = (DTARedirect == NULL && RedirectDTA == TRUE)?&DiskTransferArea:DTARedirect;
     if(sPath == NULL) {
         SetLastError(ERROR_INVALID_ARGUMENT);
         return FALSE;
@@ -323,37 +363,38 @@ BOOL SetDTAFilePath(IN PCHAR sPath) {
     PCHAR OldPointer = NULL;
 
     // Unitialised check
-    if(DiskTransferArea.FilePath == NULL || DiskTransferArea.FilePathLength == 0) {
-        DiskTransferArea.FilePath = (PCHAR)AllocateMemory((PathLength > PATH_MAX)?PathLength:PATH_MAX);
-        DiskTransferArea.FilePathLength = (PathLength > PATH_MAX)?PathLength:PATH_MAX;
+    if(DTAInstance->FilePath == NULL || DTAInstance->FilePathLength == 0) {
+        DTAInstance->FilePath = (PCHAR)AllocateMemory((PathLength > PATH_MAX)?PathLength:PATH_MAX);
+        DTAInstance->FilePathLength = (PathLength > PATH_MAX)?PathLength:PATH_MAX;
     // Buffer too small check
-    } else if (PathLength > DiskTransferArea.FilePathLength) {
-        OldPointer = DiskTransferArea.FilePath;
-        DiskTransferArea.FilePath = (PCHAR)ReallocateMemory(DiskTransferArea.FilePath, PathLength);
-        DiskTransferArea.FilePathLength = PathLength;
+    } else if (PathLength > DTAInstance->FilePathLength) {
+        OldPointer = DTAInstance->FilePath;
+        DTAInstance->FilePath = (PCHAR)ReallocateMemory(DTAInstance->FilePath, PathLength);
+        DTAInstance->FilePathLength = PathLength;
     // (DTA Memory Saver Logic) Path len under PATH_MAX and buffer len is over PATH_MAX check
-    } else if (PathLength <= PATH_MAX && DiskTransferArea.FilePathLength > PATH_MAX
-    && DiskTransferArea.MemorySaver) {
-        OldPointer = DiskTransferArea.FilePath;
+    } else if (PathLength <= PATH_MAX && DTAInstance->FilePathLength > PATH_MAX
+    && DTAInstance->MemorySaver) {
+        OldPointer = DTAInstance->FilePath;
         // Shrink to save memory
-        DiskTransferArea.FilePath = (PCHAR)ReallocateMemory(DiskTransferArea.FilePath, PATH_MAX);
-        DiskTransferArea.FilePathLength = PATH_MAX;
+        DTAInstance->FilePath = (PCHAR)ReallocateMemory(DTAInstance->FilePath, PATH_MAX);
+        DTAInstance->FilePathLength = PATH_MAX;
     }
 
-    if(DiskTransferArea.FilePath == NULL) {
+    if(DTAInstance->FilePath == NULL) {
         if(OldPointer != NULL) ReleaseMemory(OldPointer);
-        DiskTransferArea.FilePathLength = 0;
+        DTAInstance->FilePathLength = 0;
         SetDTAValidSectors(0);
         SetLastError(ERROR_FAILED_MEMORY_ALLOCATION);
         return FALSE;
     }
 
     SetDTAValidSectors(0);
-    CopyMemory(DiskTransferArea.FilePath, sPath, PathLength);
+    CopyMemory(DTAInstance->FilePath, sPath, PathLength);
     return TRUE;
 }
 
 VOID SetDTAStat(IN struct stat Stat) {
-    DiskTransferArea.Stat = Stat;
+    I_DTA* DTAInstance = (DTARedirect == NULL && RedirectDTA == TRUE)?&DiskTransferArea:DTARedirect;
+    DTAInstance->Stat = Stat;
     return;
 }

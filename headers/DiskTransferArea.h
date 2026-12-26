@@ -7,6 +7,10 @@
 extern "C" {
 #endif
 
+SIZE_T SizeOfDTA(VOID);
+VOID RedirectDTAOperations(PVOID pDTA);
+VOID StopRedirectDTAOperations(VOID);
+
 HANDLE GetDTARootHandle();
 PCHAR GetDTAFilePath();
 PCHAR GetDTAFileName();
